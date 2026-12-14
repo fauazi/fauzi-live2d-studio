@@ -11,7 +11,7 @@ header{padding:12px 16px;display:flex;justify-content:space-between;align-items:
 h1{font-size:19px;margin:0}h1 span{color:#ff7ab6}
 small{color:#bdb4d6}
 #stageWrap{position:relative;margin:0 10px;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 10px 30px #0008}
-canvas{display:block;width:100%;height:auto;touch-action:none}
+svg{display:block;width:100%;height:auto;touch-action:none}
 #hint{position:absolute;left:10px;bottom:10px;background:#0009;padding:6px 10px;border-radius:99px;font-size:12px}
 .panel{padding:12px 14px 26px;max-width:760px;margin:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
@@ -26,15 +26,191 @@ input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid #44
 #status{font-size:13px;color:#ffd7e8;min-height:18px}
 a.dl{display:none;margin-top:10px;background:#22c55e;color:#fff;text-decoration:none;padding:13px;border-radius:12px;text-align:center;font-weight:800}
 .note{font-size:12px;color:#9d93bd;line-height:1.5}
-:fullscreen #stageWrap{margin:0;border-radius:0;height:100%}
-:fullscreen canvas{height:100%;object-fit:contain}
+:fullscreen #stageWrap{margin:0;border-radius:0;height:100%;display:flex;align-items:center;justify-content:center}
+:fullscreen svg{height:100%;width:auto;max-width:100%}
 </style>
 </head>
 <body>
-<header><div><h1>Fauzi <span>Live2D Studio</span></h1><small>Avatar VTuber ringan buat HP</small></div><div>🎙️</div></header>
+<header><div><h1>Fauzi <span>Live2D Studio</span></h1><small>Avatar anime VTuber ringan buat HP</small></div><div>🎙️</div></header>
 
 <div id="stageWrap">
-<canvas id="cv" width="720" height="960"></canvas>
+<svg id="stage" viewBox="0 0 720 960" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Avatar anime">
+<style>
+:root{--hair:#ff8fb8;--hairLight:#ffc2da;--hairDark:#d94f86;--eye:#8b5cf6;--eyeLight:#c4a6ff;--eyeDark:#4c1d95}
+.hairFill{fill:var(--hair)} .hairDarkFill{fill:var(--hairDark)} .hairLightFill{fill:var(--hairLight)}
+stop.hairFill{stop-color:var(--hair)} stop.hairDarkFill{stop-color:var(--hairDark)} stop.hairLightFill{stop-color:var(--hairLight)}
+.hairStroke{stroke:var(--hairDark)} .eyeFill{fill:var(--eye)}
+.outline{stroke:#6b3a4a;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.softLine{fill:none;stroke:#6b3a4a;stroke-linecap:round}
+</style>
+<defs>
+<linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+<stop id="bgStop1" offset="0" stop-color="#ffe3f0"/><stop id="bgStop2" offset="1" stop-color="#ffb3d1"/>
+</linearGradient>
+<linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+<stop class="hairLightFill" offset="0"/><stop class="hairFill" offset=".45"/><stop class="hairDarkFill" offset="1"/>
+</linearGradient>
+<radialGradient id="skinGrad" cx=".5" cy=".38" r=".75">
+<stop offset="0" stop-color="#fff6ec"/><stop offset=".7" stop-color="#ffe7d2"/><stop offset="1" stop-color="#ffd3b8"/>
+</radialGradient>
+<radialGradient id="irisGrad" cx=".5" cy=".3" r=".8">
+<stop offset="0" stop-color="var(--eyeLight)"/><stop offset=".55" stop-color="var(--eye)"/><stop offset="1" stop-color="var(--eyeDark)"/>
+</radialGradient>
+<linearGradient id="dressGrad" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe0ee"/>
+</linearGradient>
+<clipPath id="eyeClipL"><path d="M232,428 Q285,368 338,428 Q285,478 232,428 Z"/></clipPath>
+<clipPath id="eyeClipR"><path d="M382,428 Q435,368 488,428 Q435,478 382,428 Z"/></clipPath>
+</defs>
+
+<rect width="720" height="960" fill="url(#bgGrad)"/>
+<g id="decor" fill="#ffffff" opacity=".55">
+<circle cx="80" cy="130" r="34"/><circle cx="645" cy="180" r="46"/><circle cx="610" cy="720" r="28"/><circle cx="95" cy="760" r="22"/>
+<path d="M120,300 l7,18 18,7 -18,7 -7,18 -7,-18 -18,-7 18,-7 Z"/>
+<path d="M600,420 l6,15 15,6 -15,6 -6,15 -6,-15 -15,-6 15,-6 Z"/>
+<path d="M560,90 l5,13 13,5 -13,5 -5,13 -5,-13 -13,-5 13,-5 Z"/>
+<path d="M150,560 l5,13 13,5 -13,5 -5,13 -5,-13 -13,-5 13,-5 Z"/>
+</g>
+
+<g id="char">
+<!-- rambut belakang panjang -->
+<g id="backHair">
+<path class="outline" fill="url(#hairGrad)" d="M360,105
+C235,105 158,205 162,380 C165,520 148,680 168,845 L212,778 L240,862 L278,785 L312,868 L345,792
+L378,868 L412,785 L448,862 L478,778 L520,845 C540,680 555,520 558,380 C562,205 485,105 360,105 Z"/>
+<path class="softLine hairStroke" opacity=".35" stroke-width="4" d="M215,300 C205,480 205,650 222,790 M505,300 C515,480 515,650 498,790 M255,760 C262,700 260,640 252,580 M465,760 C458,700 460,640 468,580"/>
+</g>
+
+<!-- badan / outfit sailor -->
+<g id="body">
+<path d="M322,545 L398,545 L405,635 Q360,660 315,635 Z" fill="#ffd9c2"/>
+<path d="M322,545 L398,545 L400,585 Q360,608 320,585 Z" fill="#f2b48f" opacity=".65"/>
+<!-- lengan -->
+<path class="outline" fill="url(#dressGrad)" d="M238,668 C185,700 168,800 178,960 L268,960 C258,855 258,760 272,692 Z"/>
+<path class="outline" fill="url(#dressGrad)" d="M482,668 C535,700 552,800 542,960 L452,960 C462,855 462,760 448,692 Z"/>
+<path d="M182,905 L264,905 L266,960 L180,960 Z M456,905 L538,905 L540,960 L454,960 Z" fill="#ff8fb8"/>
+<!-- torso -->
+<path class="outline" fill="url(#dressGrad)" d="M360,612 C285,612 238,640 232,700 C228,790 238,880 245,960 L475,960 C482,880 492,790 488,700 C482,640 435,612 360,612 Z"/>
+<!-- kerah sailor -->
+<path class="outline" fill="#7b5cff" d="M268,628 L360,742 L452,628 L478,668 L360,800 L242,668 Z"/>
+<path fill="none" stroke="#ffffff" stroke-width="7" d="M262,652 L360,762 L458,652"/>
+<path fill="#5b3df0" d="M318,618 Q360,648 402,618 L390,660 Q360,678 330,660 Z"/>
+<!-- pita dada besar -->
+<g id="chestBow">
+<path class="outline" fill="#ff5c9e" d="M360,730 C305,685 248,688 252,728 C255,766 310,768 360,742 Z"/>
+<path class="outline" fill="#ff5c9e" d="M360,730 C415,685 472,688 468,728 C465,766 410,768 360,742 Z"/>
+<path fill="#ff8fb8" d="M345,748 L322,828 L352,806 L368,840 L378,752 Z"/>
+<circle class="outline" cx="360" cy="735" r="21" fill="#ff2e88"/>
+<circle cx="353" cy="728" r="6" fill="#ffd7e8"/>
+</g>
+<circle cx="360" cy="862" r="8" fill="#ff8fb8"/><circle cx="360" cy="908" r="8" fill="#ff8fb8"/>
+</g>
+
+<!-- kepala -->
+<g id="head">
+<!-- telinga kucing -->
+<g id="catEars">
+<path class="outline hairFill" d="M222,205 L196,72 Q194,52 214,62 L322,128 Q268,150 222,205 Z"/>
+<path fill="#ffb3d1" d="M228,168 L214,92 L286,132 Q252,146 228,168 Z"/>
+<path class="outline hairFill" d="M498,205 L524,72 Q526,52 506,62 L398,128 Q452,150 498,205 Z"/>
+<path fill="#ffb3d1" d="M492,168 L506,92 L434,132 Q468,146 492,168 Z"/>
+</g>
+<!-- telinga manusia -->
+<ellipse cx="205" cy="435" rx="24" ry="38" fill="#ffd9c2"/>
+<ellipse cx="515" cy="435" rx="24" ry="38" fill="#ffd9c2"/>
+<!-- wajah anime: pipi lebar, dagu kecil -->
+<path class="outline" fill="url(#skinGrad)" d="M360,195
+C462,195 522,272 518,392 C515,478 462,552 392,578 C372,585 348,585 328,578
+C258,552 205,478 202,392 C198,272 258,195 360,195 Z"/>
+<!-- bayangan poni di dahi -->
+<path fill="#f7b98f" opacity=".35" d="M215,350 Q360,300 505,350 Q500,395 470,410 Q360,365 250,410 Q220,395 215,350 Z"/>
+<!-- blush -->
+<g opacity=".75">
+<ellipse cx="268" cy="492" rx="42" ry="19" fill="#ff9eb8"/>
+<ellipse cx="452" cy="492" rx="42" ry="19" fill="#ff9eb8"/>
+<path stroke="#ff6f9c" stroke-width="4" stroke-linecap="round" d="M222,484 l16,10 M240,480 l16,10 M258,480 l14,9 M448,489 l14,-9 M466,490 l16,-10 M484,494 l16,-10"/>
+</g>
+<!-- alis -->
+<g id="brows" fill="none" stroke="#a85d78" stroke-width="6" stroke-linecap="round">
+<path id="browL" d="M238,372 Q285,352 332,370"/>
+<path id="browR" d="M388,370 Q435,352 482,372"/>
+</g>
+<!-- mata kiri -->
+<g id="eyeL">
+<path d="M232,428 Q285,368 338,428 Q285,478 232,428 Z" fill="#ffffff"/>
+<g clip-path="url(#eyeClipL)"><g class="pupil">
+<circle cx="285" cy="426" r="42" fill="url(#irisGrad)"/>
+<circle cx="285" cy="430" r="19" fill="#2a1245"/>
+<circle cx="285" cy="452" r="24" fill="#ffffff" opacity=".28"/>
+<circle cx="270" cy="408" r="11" fill="#ffffff"/>
+<circle cx="300" cy="442" r="6" fill="#ffffff"/>
+<path d="M300,400 l3,8 8,3 -8,3 -3,8 -3,-8 -8,-3 8,-3 Z" fill="#ffffff"/>
+</g></g>
+<path fill="none" stroke="#3a1f33" stroke-width="15" stroke-linecap="round" d="M234,434 Q285,366 336,430"/><path fill="#3a1f33" d="M240,426 L204,404 L228,446 Z"/>
+<path fill="none" stroke="#8a5a70" stroke-width="4" stroke-linecap="round" d="M248,458 Q285,476 322,458"/>
+<path fill="none" stroke="#c98aa0" stroke-width="4" stroke-linecap="round" d="M242,382 Q285,358 328,382"/>
+</g>
+<!-- mata kanan -->
+<g id="eyeR">
+<path d="M382,428 Q435,368 488,428 Q435,478 382,428 Z" fill="#ffffff"/>
+<g clip-path="url(#eyeClipR)"><g class="pupil">
+<circle cx="435" cy="426" r="42" fill="url(#irisGrad)"/>
+<circle cx="435" cy="430" r="19" fill="#2a1245"/>
+<circle cx="435" cy="452" r="24" fill="#ffffff" opacity=".28"/>
+<circle cx="420" cy="408" r="11" fill="#ffffff"/>
+<circle cx="450" cy="442" r="6" fill="#ffffff"/>
+<path d="M450,400 l3,8 8,3 -8,3 -3,8 -3,-8 -8,-3 8,-3 Z" fill="#ffffff"/>
+</g></g>
+<path fill="none" stroke="#3a1f33" stroke-width="15" stroke-linecap="round" d="M486,434 Q435,366 384,430"/><path fill="#3a1f33" d="M480,426 L516,404 L492,446 Z"/>
+<path fill="none" stroke="#8a5a70" stroke-width="4" stroke-linecap="round" d="M398,458 Q435,476 472,458"/>
+<path fill="none" stroke="#c98aa0" stroke-width="4" stroke-linecap="round" d="M392,382 Q435,358 478,382"/>
+</g>
+<!-- mata tertutup (kedip) -->
+<path id="closedL" d="M238,430 Q285,462 332,430" fill="none" stroke="#3a1f33" stroke-width="9" stroke-linecap="round" style="display:none"/>
+<path id="closedR" d="M388,430 Q435,462 482,430" fill="none" stroke="#3a1f33" stroke-width="9" stroke-linecap="round" style="display:none"/>
+<!-- hidung kecil -->
+<path d="M362,478 Q368,488 360,494" fill="none" stroke="#e89a7a" stroke-width="4" stroke-linecap="round"/>
+<!-- mulut -->
+<g id="mouthClosed">
+<path id="mouthSmile" d="M336,522 Q348,536 360,524 Q372,536 384,522" fill="none" stroke="#c94f6d" stroke-width="6" stroke-linecap="round"/>
+</g>
+<g id="mouthOpen" style="display:none">
+<ellipse cx="360" cy="532" rx="24" ry="26" fill="#8e3049"/>
+<path d="M338,518 Q360,508 382,518 L380,532 Q360,524 340,532 Z" fill="#ffffff"/>
+<ellipse cx="360" cy="548" rx="15" ry="10" fill="#ff8fab"/>
+</g>
+<!-- poni berlapis -->
+<path class="outline" fill="url(#hairGrad)" d="M360,118
+C250,118 188,205 192,340 L232,278 L252,368 L288,288 L312,378 L340,295 L360,372 L380,295 L408,378 L432,288 L468,368 L488,278 L528,340
+C532,205 470,118 360,118 Z"/>
+<!-- kilau rambut -->
+<path fill="#ffffff" opacity=".5" d="M248,205 Q320,150 420,168 Q330,182 268,232 Q250,222 248,205 Z"/>
+<path fill="#ffffff" opacity=".35" d="M455,190 Q495,225 505,285 Q478,232 440,205 Z"/>
+<path class="softLine hairStroke" opacity=".4" stroke-width="4" d="M275,180 Q262,250 272,330 M360,160 Q358,240 360,320 M445,180 Q458,250 448,330"/>
+<!-- jambang samping panjang -->
+<path class="outline" fill="url(#hairGrad)" d="M212,315 C190,460 194,615 212,738 L234,658 L250,750 L266,638 C252,520 250,410 258,330 Q232,300 212,315 Z"/>
+<path class="outline" fill="url(#hairGrad)" d="M508,315 C530,460 526,615 508,738 L486,658 L470,750 L454,638 C468,520 470,410 462,330 Q488,300 508,315 Z"/>
+<path class="softLine hairStroke" opacity=".35" stroke-width="4" d="M228,380 C222,500 228,610 240,690 M492,380 C498,500 492,610 480,690"/>
+<!-- ahoge hati -->
+<path fill="none" class="hairStroke" stroke-width="11" stroke-linecap="round" d="M360,122 C355,78 395,58 418,82 C436,101 420,128 398,124"/>
+<!-- pita kecil -->
+<g id="sideBow">
+<path class="outline" fill="#7b5cff" d="M492,238 C455,205 420,212 426,240 C431,266 468,264 492,250 Z"/>
+<path class="outline" fill="#7b5cff" d="M492,238 C520,200 556,204 554,234 C552,262 516,262 492,250 Z"/>
+<circle class="outline" cx="492" cy="242" r="14" fill="#5b3df0"/>
+</g>
+<!-- lonceng choker -->
+<path d="M318,588 Q360,606 402,588 L402,612 Q360,630 318,612 Z" fill="#3a1f33"/>
+<circle cx="360" cy="622" r="15" fill="#ffd93b" stroke="#d9a400" stroke-width="3"/>
+<circle cx="360" cy="627" r="4" fill="#d9a400"/>
+<!-- efek ekspresi -->
+<g id="fxTear" style="display:none"><path d="M238,470 Q222,505 238,522 Q254,505 238,470 Z" fill="#6db9f2"/></g>
+<g id="fxAnger" style="display:none" stroke="#e33" stroke-width="10" stroke-linecap="round">
+<path d="M512,300 L548,336 M548,300 L512,336"/></g>
+</g>
+</g>
+<text id="nameText" x="360" y="928" text-anchor="middle" font-family="system-ui,sans-serif" font-size="46" font-weight="800" fill="#ffffff" stroke="#00000088" stroke-width="8" paint-order="stroke">Fauzi</text>
+</svg>
 <div id="hint">Sentuh / geser layar, mata & kepala ngikutin 👀</div>
 </div>
 
@@ -44,9 +220,7 @@ a.dl{display:none;margin-top:10px;background:#22c55e;color:#fff;text-decoration:
 <button id="talkBtn">💬 Ngomong</button>
 <button id="fullBtn">⛶ Fullscreen</button>
 </div>
-<div class="row">
-<button class="rec" id="recBtn">⏺ Rekam Video</button>
-</div>
+<div class="row"><button class="rec" id="recBtn">⏺ Rekam Video</button></div>
 <div id="status"></div>
 <a class="dl" id="dl" download="fauzi-live2d.webm">⬇ Download Rekaman</a>
 
@@ -58,11 +232,8 @@ a.dl{display:none;margin-top:10px;background:#22c55e;color:#fff;text-decoration:
 <button data-e="marah">😠 Marah</button>
 <button data-e="kedip">😉 Kedip</button>
 </div>
-
-<label>Warna rambut</label>
-<div class="row" id="hair"></div>
-<label>Warna mata</label>
-<div class="row" id="eyes"></div>
+<label>Warna rambut</label><div class="row" id="hair"></div>
+<label>Warna mata</label><div class="row" id="eyes"></div>
 <label>Background</label>
 <div class="row" id="bgs">
 <button data-b="pink" class="on">🌸 Pink</button>
@@ -72,196 +243,121 @@ a.dl{display:none;margin-top:10px;background:#22c55e;color:#fff;text-decoration:
 <button data-b="gelap">⬛ Gelap</button>
 <button data-b="hijauSkrin">🟩 Green Screen</button>
 </div>
-
 <label>Nama di layar</label>
 <input type="text" id="name" value="Fauzi" maxlength="24">
-
-<p class="note">Cara pakai buat live: nyalakan mic, tap Fullscreen, lalu live dari aplikasi TikTok di HP kamu. Green screen bisa buat overlay di aplikasi edit. Mic butuh izin browser dan halaman HTTPS. Ini avatar gambar kode gaya Live2D, bukan model Live2D asli.</p>
+<p class="note">Cara pakai buat live: nyalakan mic, tap Fullscreen, lalu live dari aplikasi TikTok di HP kamu. Green screen bisa buat overlay di aplikasi edit. Mic butuh izin browser dan halaman HTTPS. Ini avatar anime gambar kode gaya Live2D, bukan model Live2D asli.</p>
 </div>
 
 <script>
-const cv=document.getElementById('cv'),x=cv.getContext('2d');
-const S={expr:'senang',hair:'#3b2a63',eye:'#7b5cff',bg:'pink',name:'Fauzi',
-lookX:0,lookY:0,tLookX:0,tLookY:0,blink:0,nextBlink:1200,talk:0,mouth:0,micLevel:0,t:0};
 const $=id=>document.getElementById(id);
+const stage=$('stage'),head=$('head'),backHair=$('backHair'),body=$('body');
+const S={expr:'senang',lookX:0,lookY:0,tLookX:0,tLookY:0,blink:0,nextBlink:1400,talk:0,mouth:0,t:0};
 function status(t){$('status').textContent=t}
-
-// pilihan warna
-function swatches(el,colors,key){
- colors.forEach((c,i)=>{const b=document.createElement('button');b.className='swatch'+(i==0?' on':'');
- b.style.background=c;b.onclick=()=>{S[key]=c;[...el.children].forEach(e=>e.classList.remove('on'));b.classList.add('on')};el.appendChild(b)});
-}
-swatches($('hair'),['#3b2a63','#ff7ab6','#39c2d7','#f5c542','#e23b3b','#222','#f2f2f2','#7ac74f'],'hair');
-swatches($('eyes'),['#7b5cff','#ff5c9e','#2196f3','#00b894','#e67e22','#e23b3b'],'eye');
-$('expr').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.expr=b.dataset.e;
- [...$('expr').children].forEach(e=>e.classList.remove('on'));b.classList.add('on')};
-$('bgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.bg=b.dataset.b;
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+ if(f>0){r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f}else{r*=1+f;g*=1+f;b*=1+f}
+ return '#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('')}
+function setHair(c){const r=document.documentElement.style;
+ r.setProperty('--hair',c);r.setProperty('--hairLight',shade(c,.45));r.setProperty('--hairDark',shade(c,-.28))}
+function setEye(c){const r=document.documentElement.style;
+ r.setProperty('--eye',c);r.setProperty('--eyeLight',shade(c,.5));r.setProperty('--eyeDark',shade(c,-.45))}
+function swatches(el,colors,fn){colors.forEach((c,i)=>{const b=document.createElement('button');
+ b.className='swatch'+(i==0?' on':'');b.style.background=c;
+ b.onclick=()=>{fn(c);[...el.children].forEach(e=>e.classList.remove('on'));b.classList.add('on')};
+ el.appendChild(b)})}
+swatches($('hair'),['#ff8fb8','#8b5cf6','#39c2d7','#f5c542','#e23b3b','#3b2a63','#f2f2f2','#7ac74f'],setHair);
+swatches($('eyes'),['#8b5cf6','#ff5c9e','#2196f3','#00b894','#e67e22','#e23b3b'],setEye);
+const BGS={pink:['#ffe3f0','#ffb3d1'],malam:['#241a52','#5b3a8a'],biru:['#d6f0ff','#7ec3f5'],
+hijau:['#e4f9d8','#9be58f'],gelap:['#161616','#2a2a2a'],hijauSkrin:['#00b140','#00b140']};
+$('bgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ const[c1,c2]=BGS[b.dataset.b];$('bgStop1').setAttribute('stop-color',c1);$('bgStop2').setAttribute('stop-color',c2);
+ $('decor').style.display=b.dataset.b==='hijauSkrin'?'none':'';
  [...$('bgs').children].forEach(e=>e.classList.remove('on'));b.classList.add('on')};
-$('name').oninput=e=>S.name=e.target.value;
-
-// mata/kepala ngikutin sentuhan
-function point(e){const r=cv.getBoundingClientRect();
- const px=(e.touches?e.touches[0].clientX:e.clientX),py=(e.touches?e.touches[0].clientY:e.clientY);
+$('expr').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.expr=b.dataset.e;
+ [...$('expr').children].forEach(e=>e.classList.remove('on'));b.classList.add('on');applyExpr()};
+function applyExpr(){
+ $('fxTear').style.display=S.expr==='sedih'?'':'none';
+ $('fxAnger').style.display=S.expr==='marah'?'':'none';
+ $('browL').setAttribute('d',S.expr==='marah'?'M238,362 Q285,378 332,392':S.expr==='sedih'?'M238,382 Q285,356 332,366':S.expr==='kaget'?'M238,356 Q285,338 332,354':'M238,372 Q285,352 332,370');
+ $('browR').setAttribute('d',S.expr==='marah'?'M388,392 Q435,378 482,362':S.expr==='sedih'?'M388,366 Q435,356 482,382':S.expr==='kaget'?'M388,354 Q435,338 482,356':'M388,370 Q435,352 482,372');
+ $('mouthSmile').setAttribute('d',S.expr==='sedih'?'M338,538 Q360,522 382,538':S.expr==='marah'?'M338,532 L382,526':'M336,522 Q348,536 360,524 Q372,536 384,522');
+}
+$('name').oninput=e=>$('nameText').textContent=e.target.value;
+function point(e){const r=stage.getBoundingClientRect();
+ const px=e.touches?e.touches[0].clientX:e.clientX,py=e.touches?e.touches[0].clientY:e.clientY;
  S.tLookX=Math.max(-1,Math.min(1,(px-r.left)/r.width*2-1));
  S.tLookY=Math.max(-1,Math.min(1,(py-r.top)/r.height*2-1));}
-cv.addEventListener('pointermove',point);cv.addEventListener('pointerdown',point);
-cv.addEventListener('touchmove',e=>{point(e);e.preventDefault()},{passive:false});
-
-// ngomong manual
+stage.addEventListener('pointermove',point);stage.addEventListener('pointerdown',point);
+stage.addEventListener('touchmove',e=>{point(e);e.preventDefault()},{passive:false});
 $('talkBtn').onclick=()=>{S.talk=2600;status('Mode ngomong 2,6 detik 💬')};
-
-// mic
 let micStream=null,analyser=null;
 $('micBtn').onclick=async()=>{
  if(micStream){status('Mic sudah nyala 🎤');return}
- try{
-  micStream=await navigator.mediaDevices.getUserMedia({audio:true});
-  const ac=new (window.AudioContext||window.webkitAudioContext)();
+ try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const ac=new(window.AudioContext||window.webkitAudioContext)();
   analyser=ac.createAnalyser();analyser.fftSize=512;
   ac.createMediaStreamSource(micStream).connect(analyser);
   $('micBtn').textContent='🎤 Mic Nyala';$('micBtn').classList.add('on');
   status('Mic nyala, coba ngomong, mulutnya gerak 🎤');
- }catch(e){status('Mic ditolak / tidak tersedia. Pakai tombol Ngomong aja 💬')}
-};
-function micVol(){
- if(!analyser)return 0;
+ }catch(e){status('Mic ditolak / tidak tersedia. Pakai tombol Ngomong aja 💬')}};
+function micVol(){if(!analyser)return 0;
  const d=new Uint8Array(analyser.frequencyBinCount);analyser.getByteTimeDomainData(d);
  let s=0;for(const v of d)s+=(v-128)*(v-128);
- return Math.min(1,Math.sqrt(s/d.length)/28);
-}
-
-// fullscreen
+ return Math.min(1,Math.sqrt(s/d.length)/28)}
 $('fullBtn').onclick=()=>{const w=$('stageWrap');
  if(document.fullscreenElement)document.exitFullscreen();
  else if(w.requestFullscreen)w.requestFullscreen();
  else status('Fullscreen tidak didukung browser ini')};
-
-// rekam
-let recorder=null,chunks=[];
+// rekam: gambar SVG ke canvas tiap frame
+let recorder=null,chunks=[],recTimer=null;
 $('recBtn').onclick=()=>{
  if(recorder&&recorder.state==='recording'){recorder.stop();return}
- if(!window.MediaRecorder||!cv.captureStream){status('Rekam tidak didukung browser ini, coba Chrome');return}
- const stream=cv.captureStream(30);
+ if(!window.MediaRecorder){status('Rekam tidak didukung browser ini, coba Chrome');return}
+ const cv=document.createElement('canvas');cv.width=720;cv.height=960;
+ const cx=cv.getContext('2d'),stream=cv.captureStream(24);
  if(micStream)micStream.getAudioTracks().forEach(t=>stream.addTrack(t));
  chunks=[];
- try{recorder=new MediaRecorder(stream,{mimeType:'video/webm'})}
- catch(e){recorder=new MediaRecorder(stream)}
+ try{recorder=new MediaRecorder(stream,{mimeType:'video/webm'})}catch(e){recorder=new MediaRecorder(stream)}
  recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
- recorder.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'});
-  const a=$('dl');a.href=URL.createObjectURL(blob);a.style.display='block';
+ recorder.onstop=()=>{clearInterval(recTimer);
+  const blob=new Blob(chunks,{type:'video/webm'}),a=$('dl');
+  a.href=URL.createObjectURL(blob);a.style.display='block';
   $('recBtn').textContent='⏺ Rekam Video';$('recBtn').classList.remove('on');
   status('Rekaman jadi '+(blob.size/1048576).toFixed(1)+' MB, tap Download ⬇')};
+ const drawFrame=()=>{const xml=new XMLSerializer().serializeToString(stage);
+  const img=new Image();
+  img.onload=()=>{cx.drawImage(img,0,0,720,960);URL.revokeObjectURL(img.src)};
+  img.src=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'}))};
+ drawFrame();recTimer=setInterval(drawFrame,66);
  recorder.start();
  $('recBtn').textContent='⏹ Stop Rekam';$('recBtn').classList.add('on');
- status('Merekam... tap Stop kalau selesai ⏺');
-};
-
-// gambar
-const BGS={pink:['#ffd6e8','#ff9ec7'],malam:['#1b1440','#4b2a7a'],biru:['#bfe6ff','#6db9f2'],
-hijau:['#d8f7c9','#8fe388'],gelap:['#111','#222'],hijauSkrin:['#00b140','#00b140']};
-function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
-function draw(){
+ status('Merekam... tap Stop kalau selesai ⏺')};
+const pupils=document.querySelectorAll('.pupil');
+function frame(){
  S.t+=16;
- S.lookX+=(S.tLookX-S.lookX)*.08;S.lookY+=(S.tLookY-S.lookY)*.08;
- // kedip
+ S.lookX+=(S.tLookX-S.lookX)*.07;S.lookY+=(S.tLookY-S.lookY)*.07;
  S.nextBlink-=16;
- if(S.nextBlink<0){S.blink=1;S.nextBlink=1800+Math.random()*2600}
- if(S.blink>0)S.blink=Math.max(0,S.blink-.12);
- const blinkAmt=S.expr==='kedip'?1:Math.sin(Math.min(1,1-S.blink)*Math.PI);
- // mulut
+ if(S.nextBlink<0){S.blink=1;S.nextBlink=1900+Math.random()*2600}
+ if(S.blink>0)S.blink=Math.max(0,S.blink-.1);
+ const blinkAmt=Math.sin(Math.min(1,1-S.blink)*Math.PI);
  let target=micVol();
  if(S.talk>0){S.talk-=16;target=Math.max(target,.35+Math.abs(Math.sin(S.t/90))*.55)}
- if(S.expr==='kaget')target=Math.max(target,.55);
+ if(S.expr==='kaget')target=Math.max(target,.6);
  S.mouth+=(target-S.mouth)*.35;
-
- const W=720,H=960,[c1,c2]=BGS[S.bg];
- const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);
- x.fillStyle=g;x.fillRect(0,0,W,H);
- if(S.bg!=='hijauSkrin'){ // bintang/bulat dekor
-  x.fillStyle='#ffffff55';
-  for(let i=0;i<28;i++){const px=(i*173)%W,py=(i*211)%H+Math.sin(S.t/700+i)*6;
-   x.beginPath();x.arc(px,py,i%3+2,0,7);x.fill()}
- }
- const bob=Math.sin(S.t/650)*7;
- const hx=360+S.lookX*26,hy=430+bob+S.lookY*14,tilt=S.lookX*.06;
- x.save();x.translate(hx,hy);x.rotate(tilt);
- // badan / baju
- x.fillStyle='#ff5c9e';rr(-150,215,300,260,70);
- x.fillStyle='#fff';rr(-55,215,110,90,30);
- x.fillStyle='#ffd7e8';x.beginPath();x.arc(0,330,26,0,7);x.fill();
- // leher
- x.fillStyle='#ffd9c2';rr(-38,165,76,80,24);
- // rambut belakang
- x.fillStyle=S.hair;
- x.beginPath();x.ellipse(0,20,215,265,0,0,7);x.fill();
- rr(-215,-40,90,390,45);rr(125,-40,90,390,45);
- // wajah
- x.fillStyle='#ffe3cf';
- x.beginPath();x.ellipse(0,25,165,190,0,0,7);x.fill();
- // poni
- x.fillStyle=S.hair;
- x.beginPath();x.ellipse(0,-105,178,105,0,Math.PI,0);x.fill();
- for(let i=-2;i<=2;i++){x.beginPath();
-  x.moveTo(i*62-34,-118);x.quadraticCurveTo(i*62,-28,i*62+34,-118);x.fill()}
- // ahoge
- x.strokeStyle=S.hair;x.lineWidth=13;x.lineCap='round';
- x.beginPath();x.moveTo(0,-205);x.quadraticCurveTo(28,-268,78,-252);x.stroke();
- // pita
- x.fillStyle='#ff5c9e';
- x.beginPath();x.ellipse(-128,-168,48,28,-.6,0,7);x.fill();
- x.beginPath();x.ellipse(-52,-168,48,28,.6,0,7);x.fill();
- x.beginPath();x.arc(-90,-168,17,0,7);x.fill();
- // blush
- x.fillStyle='#ff9ebbaa';
- x.beginPath();x.ellipse(-105,92,34,17,0,0,7);x.fill();
- x.beginPath();x.ellipse(105,92,34,17,0,0,7);x.fill();
- // alis
- x.strokeStyle='#5b4232';x.lineWidth=8;
- const browY=S.expr==='kaget'?-38:S.expr==='marah'?-12:-22;
- [-72,72].forEach((ex,i)=>{x.beginPath();
-  const inner=S.expr==='marah'?(i? -18:18):S.expr==='sedih'?(i?14:-14):0;
-  x.moveTo(ex-38,browY+8);x.quadraticCurveTo(ex,browY-10+inner,ex+38,browY+8);x.stroke()});
- // mata
- [-72,72].forEach((ex,i)=>{
-  const closed=(i===1&&S.expr==='kedip')||blinkAmt>.72;
-  if(closed){x.strokeStyle='#333';x.lineWidth=8;x.beginPath();
-   x.arc(ex,28,34,.15*Math.PI,.85*Math.PI);x.stroke();return}
-  x.fillStyle='#fff';x.beginPath();x.ellipse(ex,28,36,44,0,0,7);x.fill();
-  const px=ex+S.lookX*13,py=30+S.lookY*10;
-  x.fillStyle=S.eye;x.beginPath();x.ellipse(px,py,23,32,0,0,7);x.fill();
-  x.fillStyle='#1c1230';x.beginPath();x.ellipse(px,py+2,11,18,0,0,7);x.fill();
-  x.fillStyle='#fff';x.beginPath();x.arc(px-7,py-10,7,0,7);x.fill();
-  x.beginPath();x.arc(px+8,py+10,4,0,7);x.fill();
-  x.strokeStyle='#2b1d33';x.lineWidth=9;x.beginPath();
-  x.arc(ex,24,38,Math.PI*1.08,Math.PI*1.92);x.stroke();
- });
- // hidung
- x.strokeStyle='#e8a583';x.lineWidth=5;x.beginPath();
- x.moveTo(2,72);x.quadraticCurveTo(9,84,0,90);x.stroke();
- // mulut
- const mo=S.mouth;
- if(mo>.12){x.fillStyle='#8e3049';x.beginPath();
-  x.ellipse(0,128,26+mo*10,8+mo*34,0,0,7);x.fill();
-  x.fillStyle='#ff8fab';x.beginPath();
-  x.ellipse(0,140+mo*16,17,7+mo*9,0,0,7);x.fill();
- }else{x.strokeStyle='#b84a63';x.lineWidth=8;x.beginPath();
-  if(S.expr==='sedih')x.arc(0,152,28,Math.PI*1.15,Math.PI*1.85);
-  else if(S.expr==='marah'){x.moveTo(-24,138);x.lineTo(24,132)}
-  else x.arc(0,116,30,.15*Math.PI,.85*Math.PI);
-  x.stroke()}
- // air mata / marah mark
- if(S.expr==='sedih'){x.fillStyle='#6db9f2';
-  x.beginPath();x.ellipse(-112,66+((S.t/6)%36),9,15,0,0,7);x.fill()}
- if(S.expr==='marah'){x.strokeStyle='#e33';x.lineWidth=10;
-  x.beginPath();x.moveTo(132,-92);x.lineTo(166,-58);x.moveTo(166,-92);x.lineTo(132,-58);x.stroke()}
- x.restore();
- // nama
- if(S.name){x.font='800 44px system-ui';x.textAlign='center';
-  x.lineWidth=10;x.strokeStyle='#00000088';x.strokeText(S.name,360,918);
-  x.fillStyle='#fff';x.fillText(S.name,360,918)}
- requestAnimationFrame(draw);
+ const bob=Math.sin(S.t/680)*6,sway=Math.sin(S.t/1100)*1.6;
+ head.setAttribute('transform',`translate(${S.lookX*20} ${bob+S.lookY*10}) rotate(${S.lookX*4+sway*.4} 360 430)`);
+ backHair.setAttribute('transform',`rotate(${-sway} 360 160) translate(0 ${bob*.5})`);
+ body.setAttribute('transform',`translate(0 ${bob*.35})`);
+ pupils.forEach(p=>p.setAttribute('transform',`translate(${S.lookX*13} ${S.lookY*9})`));
+ const closedL=blinkAmt>.65,closedR=closedL||S.expr==='kedip';
+ $('eyeL').style.display=closedL?'none':'';$('closedL').style.display=closedL?'':'none';
+ $('eyeR').style.display=closedR?'none':'';$('closedR').style.display=closedR?'':'none';
+ const open=S.mouth>.14;
+ $('mouthOpen').style.display=open?'':'none';
+ $('mouthClosed').style.display=open?'none':'';
+ if(open)$('mouthOpen').setAttribute('transform',`translate(360 532) scale(1 ${.45+S.mouth*.85}) translate(-360 -532)`);
+ requestAnimationFrame(frame);
 }
-draw();
+applyExpr();frame();
 </script>
 </body>
 </html>
