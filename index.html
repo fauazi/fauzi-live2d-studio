@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fauzi Live2D Studio</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#14101f;color:#fff}
+header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:19px;margin:0}h1 span{color:#ff7ab6}
+small{color:#bdb4d6}
+#stageWrap{position:relative;margin:0 10px;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 10px 30px #0008}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+#hint{position:absolute;left:10px;bottom:10px;background:#0009;padding:6px 10px;border-radius:99px;font-size:12px}
+.panel{padding:12px 14px 26px;max-width:760px;margin:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{border:0;border-radius:12px;padding:11px 13px;background:#2a2145;color:#fff;font-size:14px;cursor:pointer}
+button:active{transform:scale(.97)}button.on{background:#ff5c9e;font-weight:700}
+button.primary{background:linear-gradient(135deg,#ff5c9e,#7b5cff);font-weight:800;flex:1}
+button.rec.on{background:#e33}
+label{font-size:13px;color:#cfc6ea;display:block;margin-top:12px}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid #443a6b;background:#1e1836;color:#fff;font-size:16px}
+.swatch{width:42px;height:42px;border-radius:50%;padding:0;border:3px solid #fff3}
+.swatch.on{border-color:#fff;transform:scale(1.12)}
+#status{font-size:13px;color:#ffd7e8;min-height:18px}
+a.dl{display:none;margin-top:10px;background:#22c55e;color:#fff;text-decoration:none;padding:13px;border-radius:12px;text-align:center;font-weight:800}
+.note{font-size:12px;color:#9d93bd;line-height:1.5}
+:fullscreen #stageWrap{margin:0;border-radius:0;height:100%}
+:fullscreen canvas{height:100%;object-fit:contain}
+</style>
+</head>
+<body>
+<header><div><h1>Fauzi <span>Live2D Studio</span></h1><small>Avatar VTuber ringan buat HP</small></div><div>🎙️</div></header>
+
+<div id="stageWrap">
+<canvas id="cv" width="720" height="960"></canvas>
+<div id="hint">Sentuh / geser layar, mata & kepala ngikutin 👀</div>
+</div>
+
+<div class="panel">
+<div class="row">
+<button class="primary" id="micBtn">🎤 Nyalakan Mic</button>
+<button id="talkBtn">💬 Ngomong</button>
+<button id="fullBtn">⛶ Fullscreen</button>
+</div>
+<div class="row">
+<button class="rec" id="recBtn">⏺ Rekam Video</button>
+</div>
+<div id="status"></div>
+<a class="dl" id="dl" download="fauzi-live2d.webm">⬇ Download Rekaman</a>
+
+<label>Ekspresi</label>
+<div class="row" id="expr">
+<button data-e="senang" class="on">😊 Senang</button>
+<button data-e="kaget">😲 Kaget</button>
+<button data-e="sedih">😢 Sedih</button>
+<button data-e="marah">😠 Marah</button>
+<button data-e="kedip">😉 Kedip</button>
+</div>
+
+<label>Warna rambut</label>
+<div class="row" id="hair"></div>
+<label>Warna mata</label>
+<div class="row" id="eyes"></div>
+<label>Background</label>
+<div class="row" id="bgs">
+<button data-b="pink" class="on">🌸 Pink</button>
+<button data-b="malam">🌙 Malam</button>
+<button data-b="biru">💙 Biru</button>
+<button data-b="hijau">🌿 Hijau</button>
+<button data-b="gelap">⬛ Gelap</button>
+<button data-b="hijauSkrin">🟩 Green Screen</button>
+</div>
+
+<label>Nama di layar</label>
+<input type="text" id="name" value="Fauzi" maxlength="24">
+
+<p class="note">Cara pakai buat live: nyalakan mic, tap Fullscreen, lalu live dari aplikasi TikTok di HP kamu. Green screen bisa buat overlay di aplikasi edit. Mic butuh izin browser dan halaman HTTPS. Ini avatar gambar kode gaya Live2D, bukan model Live2D asli.</p>
+</div>
+
+<script>
+const cv=document.getElementById('cv'),x=cv.getContext('2d');
+const S={expr:'senang',hair:'#3b2a63',eye:'#7b5cff',bg:'pink',name:'Fauzi',
+lookX:0,lookY:0,tLookX:0,tLookY:0,blink:0,nextBlink:1200,talk:0,mouth:0,micLevel:0,t:0};
+const $=id=>document.getElementById(id);
+function status(t){$('status').textContent=t}
+
+// pilihan warna
+function swatches(el,colors,key){
+ colors.forEach((c,i)=>{const b=document.createElement('button');b.className='swatch'+(i==0?' on':'');
+ b.style.background=c;b.onclick=()=>{S[key]=c;[...el.children].forEach(e=>e.classList.remove('on'));b.classList.add('on')};el.appendChild(b)});
+}
+swatches($('hair'),['#3b2a63','#ff7ab6','#39c2d7','#f5c542','#e23b3b','#222','#f2f2f2','#7ac74f'],'hair');
+swatches($('eyes'),['#7b5cff','#ff5c9e','#2196f3','#00b894','#e67e22','#e23b3b'],'eye');
+$('expr').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.expr=b.dataset.e;
+ [...$('expr').children].forEach(e=>e.classList.remove('on'));b.classList.add('on')};
+$('bgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.bg=b.dataset.b;
+ [...$('bgs').children].forEach(e=>e.classList.remove('on'));b.classList.add('on')};
+$('name').oninput=e=>S.name=e.target.value;
+
+// mata/kepala ngikutin sentuhan
+function point(e){const r=cv.getBoundingClientRect();
+ const px=(e.touches?e.touches[0].clientX:e.clientX),py=(e.touches?e.touches[0].clientY:e.clientY);
+ S.tLookX=Math.max(-1,Math.min(1,(px-r.left)/r.width*2-1));
+ S.tLookY=Math.max(-1,Math.min(1,(py-r.top)/r.height*2-1));}
+cv.addEventListener('pointermove',point);cv.addEventListener('pointerdown',point);
+cv.addEventListener('touchmove',e=>{point(e);e.preventDefault()},{passive:false});
+
+// ngomong manual
+$('talkBtn').onclick=()=>{S.talk=2600;status('Mode ngomong 2,6 detik 💬')};
+
+// mic
+let micStream=null,analyser=null;
+$('micBtn').onclick=async()=>{
+ if(micStream){status('Mic sudah nyala 🎤');return}
+ try{
+  micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const ac=new (window.AudioContext||window.webkitAudioContext)();
+  analyser=ac.createAnalyser();analyser.fftSize=512;
+  ac.createMediaStreamSource(micStream).connect(analyser);
+  $('micBtn').textContent='🎤 Mic Nyala';$('micBtn').classList.add('on');
+  status('Mic nyala, coba ngomong, mulutnya gerak 🎤');
+ }catch(e){status('Mic ditolak / tidak tersedia. Pakai tombol Ngomong aja 💬')}
+};
+function micVol(){
+ if(!analyser)return 0;
+ const d=new Uint8Array(analyser.frequencyBinCount);analyser.getByteTimeDomainData(d);
+ let s=0;for(const v of d)s+=(v-128)*(v-128);
+ return Math.min(1,Math.sqrt(s/d.length)/28);
+}
+
+// fullscreen
+$('fullBtn').onclick=()=>{const w=$('stageWrap');
+ if(document.fullscreenElement)document.exitFullscreen();
+ else if(w.requestFullscreen)w.requestFullscreen();
+ else status('Fullscreen tidak didukung browser ini')};
+
+// rekam
+let recorder=null,chunks=[];
+$('recBtn').onclick=()=>{
+ if(recorder&&recorder.state==='recording'){recorder.stop();return}
+ if(!window.MediaRecorder||!cv.captureStream){status('Rekam tidak didukung browser ini, coba Chrome');return}
+ const stream=cv.captureStream(30);
+ if(micStream)micStream.getAudioTracks().forEach(t=>stream.addTrack(t));
+ chunks=[];
+ try{recorder=new MediaRecorder(stream,{mimeType:'video/webm'})}
+ catch(e){recorder=new MediaRecorder(stream)}
+ recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ recorder.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'});
+  const a=$('dl');a.href=URL.createObjectURL(blob);a.style.display='block';
+  $('recBtn').textContent='⏺ Rekam Video';$('recBtn').classList.remove('on');
+  status('Rekaman jadi '+(blob.size/1048576).toFixed(1)+' MB, tap Download ⬇')};
+ recorder.start();
+ $('recBtn').textContent='⏹ Stop Rekam';$('recBtn').classList.add('on');
+ status('Merekam... tap Stop kalau selesai ⏺');
+};
+
+// gambar
+const BGS={pink:['#ffd6e8','#ff9ec7'],malam:['#1b1440','#4b2a7a'],biru:['#bfe6ff','#6db9f2'],
+hijau:['#d8f7c9','#8fe388'],gelap:['#111','#222'],hijauSkrin:['#00b140','#00b140']};
+function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
+function draw(){
+ S.t+=16;
+ S.lookX+=(S.tLookX-S.lookX)*.08;S.lookY+=(S.tLookY-S.lookY)*.08;
+ // kedip
+ S.nextBlink-=16;
+ if(S.nextBlink<0){S.blink=1;S.nextBlink=1800+Math.random()*2600}
+ if(S.blink>0)S.blink=Math.max(0,S.blink-.12);
+ const blinkAmt=S.expr==='kedip'?1:Math.sin(Math.min(1,1-S.blink)*Math.PI);
+ // mulut
+ let target=micVol();
+ if(S.talk>0){S.talk-=16;target=Math.max(target,.35+Math.abs(Math.sin(S.t/90))*.55)}
+ if(S.expr==='kaget')target=Math.max(target,.55);
+ S.mouth+=(target-S.mouth)*.35;
+
+ const W=720,H=960,[c1,c2]=BGS[S.bg];
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ if(S.bg!=='hijauSkrin'){ // bintang/bulat dekor
+  x.fillStyle='#ffffff55';
+  for(let i=0;i<28;i++){const px=(i*173)%W,py=(i*211)%H+Math.sin(S.t/700+i)*6;
+   x.beginPath();x.arc(px,py,i%3+2,0,7);x.fill()}
+ }
+ const bob=Math.sin(S.t/650)*7;
+ const hx=360+S.lookX*26,hy=430+bob+S.lookY*14,tilt=S.lookX*.06;
+ x.save();x.translate(hx,hy);x.rotate(tilt);
+ // badan / baju
+ x.fillStyle='#ff5c9e';rr(-150,215,300,260,70);
+ x.fillStyle='#fff';rr(-55,215,110,90,30);
+ x.fillStyle='#ffd7e8';x.beginPath();x.arc(0,330,26,0,7);x.fill();
+ // leher
+ x.fillStyle='#ffd9c2';rr(-38,165,76,80,24);
+ // rambut belakang
+ x.fillStyle=S.hair;
+ x.beginPath();x.ellipse(0,20,215,265,0,0,7);x.fill();
+ rr(-215,-40,90,390,45);rr(125,-40,90,390,45);
+ // wajah
+ x.fillStyle='#ffe3cf';
+ x.beginPath();x.ellipse(0,25,165,190,0,0,7);x.fill();
+ // poni
+ x.fillStyle=S.hair;
+ x.beginPath();x.ellipse(0,-105,178,105,0,Math.PI,0);x.fill();
+ for(let i=-2;i<=2;i++){x.beginPath();
+  x.moveTo(i*62-34,-118);x.quadraticCurveTo(i*62,-28,i*62+34,-118);x.fill()}
+ // ahoge
+ x.strokeStyle=S.hair;x.lineWidth=13;x.lineCap='round';
+ x.beginPath();x.moveTo(0,-205);x.quadraticCurveTo(28,-268,78,-252);x.stroke();
+ // pita
+ x.fillStyle='#ff5c9e';
+ x.beginPath();x.ellipse(-128,-168,48,28,-.6,0,7);x.fill();
+ x.beginPath();x.ellipse(-52,-168,48,28,.6,0,7);x.fill();
+ x.beginPath();x.arc(-90,-168,17,0,7);x.fill();
+ // blush
+ x.fillStyle='#ff9ebbaa';
+ x.beginPath();x.ellipse(-105,92,34,17,0,0,7);x.fill();
+ x.beginPath();x.ellipse(105,92,34,17,0,0,7);x.fill();
+ // alis
+ x.strokeStyle='#5b4232';x.lineWidth=8;
+ const browY=S.expr==='kaget'?-38:S.expr==='marah'?-12:-22;
+ [-72,72].forEach((ex,i)=>{x.beginPath();
+  const inner=S.expr==='marah'?(i? -18:18):S.expr==='sedih'?(i?14:-14):0;
+  x.moveTo(ex-38,browY+8);x.quadraticCurveTo(ex,browY-10+inner,ex+38,browY+8);x.stroke()});
+ // mata
+ [-72,72].forEach((ex,i)=>{
+  const closed=(i===1&&S.expr==='kedip')||blinkAmt>.72;
+  if(closed){x.strokeStyle='#333';x.lineWidth=8;x.beginPath();
+   x.arc(ex,28,34,.15*Math.PI,.85*Math.PI);x.stroke();return}
+  x.fillStyle='#fff';x.beginPath();x.ellipse(ex,28,36,44,0,0,7);x.fill();
+  const px=ex+S.lookX*13,py=30+S.lookY*10;
+  x.fillStyle=S.eye;x.beginPath();x.ellipse(px,py,23,32,0,0,7);x.fill();
+  x.fillStyle='#1c1230';x.beginPath();x.ellipse(px,py+2,11,18,0,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(px-7,py-10,7,0,7);x.fill();
+  x.beginPath();x.arc(px+8,py+10,4,0,7);x.fill();
+  x.strokeStyle='#2b1d33';x.lineWidth=9;x.beginPath();
+  x.arc(ex,24,38,Math.PI*1.08,Math.PI*1.92);x.stroke();
+ });
+ // hidung
+ x.strokeStyle='#e8a583';x.lineWidth=5;x.beginPath();
+ x.moveTo(2,72);x.quadraticCurveTo(9,84,0,90);x.stroke();
+ // mulut
+ const mo=S.mouth;
+ if(mo>.12){x.fillStyle='#8e3049';x.beginPath();
+  x.ellipse(0,128,26+mo*10,8+mo*34,0,0,7);x.fill();
+  x.fillStyle='#ff8fab';x.beginPath();
+  x.ellipse(0,140+mo*16,17,7+mo*9,0,0,7);x.fill();
+ }else{x.strokeStyle='#b84a63';x.lineWidth=8;x.beginPath();
+  if(S.expr==='sedih')x.arc(0,152,28,Math.PI*1.15,Math.PI*1.85);
+  else if(S.expr==='marah'){x.moveTo(-24,138);x.lineTo(24,132)}
+  else x.arc(0,116,30,.15*Math.PI,.85*Math.PI);
+  x.stroke()}
+ // air mata / marah mark
+ if(S.expr==='sedih'){x.fillStyle='#6db9f2';
+  x.beginPath();x.ellipse(-112,66+((S.t/6)%36),9,15,0,0,7);x.fill()}
+ if(S.expr==='marah'){x.strokeStyle='#e33';x.lineWidth=10;
+  x.beginPath();x.moveTo(132,-92);x.lineTo(166,-58);x.moveTo(166,-92);x.lineTo(132,-58);x.stroke()}
+ x.restore();
+ // nama
+ if(S.name){x.font='800 44px system-ui';x.textAlign='center';
+  x.lineWidth=10;x.strokeStyle='#00000088';x.strokeText(S.name,360,918);
+  x.fillStyle='#fff';x.fillText(S.name,360,918)}
+ requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
